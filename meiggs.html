@@ -1,0 +1,855 @@
+<title>Checklist Meiggs Navidad</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#052e22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout: app de compra navideña. Cabecera verde bosque con brillo dorado; pestañas fijas con un color por categoría;
+   cada sección abre con un banner de su color; productos en tarjetas con check redondo y precio en grande;
+   "Lo nuevo" para anotar productos propios; total flotante abajo con anillo de presupuesto.
+   Tema claro único, a propósito: se usa al sol en la calle. */
+:root {
+  --bg: #f3f5f0; --card: #ffffff; --ink: #0f1f18; --muted: #5b6b63; --line: #e3e9e4; --field: #d3ddd6; --field-bg: #f7f9f6;
+  --forest: #052e22; --forest-2: #0b5d43; --gold: #f6c453; --gold-ink: #2b1d00;
+  --good: #047857; --good-bg: #dcfce7; --mid: #92400e; --mid-bg: #fef3c7; --bad: #b91c1c; --bad-bg: #fee2e2;
+  --dock: #0f172a;
+  --c: #047857; --cs: #e7f6ef; /* color de la categoría activa */
+  --r: 20px; --dockh: 84px;
+  --shadow: 0 1px 2px #0f1f1810, 0 8px 24px #0f1f180d;
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.5 var(--font); padding-bottom: calc(var(--dockh) + env(safe-area-inset-bottom, 0px) + 28px); }
+.wrap { max-width: 820px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--good); font-weight: 700; }
+button { font: inherit; cursor: pointer; }
+input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none !important; }
+svg.i { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.muted { color: var(--muted); font-size: .9rem; }
+
+/* cabecera */
+header { position: relative; overflow: hidden; color: #fff; background:
+  radial-gradient(circle at 85% 10%, #f6c45333 0, transparent 38%),
+  radial-gradient(circle at 10% 110%, #14805c 0, transparent 50%),
+  linear-gradient(150deg, var(--forest) 0%, var(--forest-2) 100%);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 22px); padding-bottom: 26px; }
+header::before { content: ""; position: absolute; inset: 0; opacity: .5; pointer-events: none; background-image:
+  radial-gradient(#ffffff55 1px, transparent 1.5px), radial-gradient(#f6c45366 1px, transparent 1.5px);
+  background-size: 46px 46px, 73px 73px; background-position: 0 0, 20px 30px; }
+header .wrap { position: relative; }
+.kicker { display: inline-flex; align-items: center; gap: 6px; background: #ffffff1a; border: 1px solid #ffffff2e; border-radius: 99px; padding: 4px 10px; font-size: .75rem; font-weight: 700; letter-spacing: .04em; color: #e6f5ee; }
+.kicker svg.i { width: 14px; height: 14px; color: var(--gold); }
+h1 { font-size: clamp(1.75rem, 7vw, 2.6rem); line-height: 1.05; font-weight: 800; margin: 12px 0 8px; }
+h1 em { font-style: normal; color: var(--gold); }
+.sub { color: #cfe8dc; max-width: 560px; font-size: .95rem; }
+.hero-cards { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; margin-top: 18px; }
+.glass { background: #ffffff14; border: 1px solid #ffffff26; border-radius: 16px; padding: 10px 12px; min-width: 0; }
+.glass label, .glass small { display: block; font-size: .75rem; font-weight: 700; color: #bfe3d2; margin-bottom: 4px; }
+.glass input { width: 100%; background: transparent; border: 0; border-bottom: 1.5px dashed #ffffff55; color: #fff; font: 800 1.35rem var(--font); padding: 2px 0; font-variant-numeric: tabular-nums; }
+.glass input:focus { outline: none; border-bottom-color: var(--gold); }
+.glass b { display: block; font-size: 1.35rem; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+/* pestañas */
+.tabs { position: sticky; top: 0; z-index: 20; background: #f3f5f0e6; backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+.tabs .wrap { display: flex; gap: 8px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: none; }
+.tabs .wrap::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 700; font-size: .88rem; white-space: nowrap; box-shadow: 0 1px 2px #0f1f1808; transition: background-color .18s, color .18s, border-color .18s; }
+.tab .dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--cs); color: var(--c); }
+.tab .dot svg.i { width: 16px; height: 16px; }
+.tab .c { font-size: .76rem; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab[aria-selected="true"] { background: var(--c); border-color: var(--c); color: #fff; }
+.tab[aria-selected="true"] .dot { background: #ffffff2b; color: #fff; }
+.tab[aria-selected="true"] .c { color: #ffffffcc; }
+
+main { padding-top: 16px; }
+
+/* banner de sección */
+.banner { position: relative; overflow: hidden; border-radius: var(--r); padding: 18px; color: #fff; margin-bottom: 14px;
+  background: radial-gradient(circle at 100% 0, #ffffff30 0, transparent 45%), linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 70%, #000)); }
+.banner .top { display: flex; gap: 12px; align-items: center; }
+.banner .ico { width: 48px; height: 48px; border-radius: 14px; background: #ffffff26; display: grid; place-items: center; flex: 0 0 auto; }
+.banner .ico svg.i { width: 26px; height: 26px; }
+.banner h2 { font-size: 1.4rem; font-weight: 800; }
+.banner .trend { display: inline-block; margin-top: 4px; font-size: .78rem; font-weight: 700; background: #00000026; border-radius: 99px; padding: 2px 10px; }
+.banner p { margin-top: 10px; font-size: .92rem; color: #ffffffe0; }
+.banner .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.banner .nums div { background: #ffffff1f; border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.banner .nums small { display: block; font-size: .72rem; font-weight: 700; color: #ffffffc7; }
+.banner .nums b { font-size: 1.08rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* kit */
+.kitbox { background: var(--card); border-radius: var(--r); padding: 14px; box-shadow: var(--shadow); margin-bottom: 14px; }
+.kitbox .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.preset { text-align: left; border: 1.5px solid var(--line); background: var(--field-bg); border-radius: 14px; padding: 10px 12px; min-height: 56px; transition: border-color .18s, background-color .18s; }
+.preset b { display: block; font-size: .92rem; }
+.preset small { color: var(--muted); font-size: .78rem; font-weight: 700; }
+.preset:active, .preset.sel { border-color: var(--c); background: var(--cs); }
+.group { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 20px 4px 10px; display: flex; align-items: center; gap: 10px; }
+.group::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* campos */
+.f { display: block; min-width: 0; }
+.f > span { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.f input { width: 100%; min-width: 0; height: 44px; padding: 0 10px; border: 1.5px solid var(--field); border-radius: 12px; background: var(--field-bg); color: var(--ink); font: 700 1rem var(--font); font-variant-numeric: tabular-nums; transition: border-color .18s, background-color .18s; }
+.f input:focus { border-color: var(--c); background: #fff; outline: none; }
+.f input[type=text] { font-weight: 600; }
+
+/* tarjeta de producto */
+.item { position: relative; background: var(--card); border: 1.5px solid transparent; border-radius: var(--r); padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); transition: border-color .18s, background-color .18s; }
+.item.on { border-color: var(--c); background: linear-gradient(180deg, var(--cs), #fff 70%); }
+.item .head { display: grid; grid-template-columns: 34px 76px minmax(0, 1fr) auto; grid-template-areas: "chk img body price"; gap: 12px; align-items: start; }
+.item .head > input[type=checkbox] { grid-area: chk; margin-top: 21px; }
+.item .head .body { grid-area: body; min-width: 0; }
+.item .head .price { grid-area: price; }
+.thumb { grid-area: img; width: 76px; height: 76px; border-radius: 16px; object-fit: cover; background: var(--cs); color: var(--c); display: grid; place-items: center; border: 1px solid var(--line); cursor: pointer; }
+.thumb svg.i { width: 30px; height: 30px; opacity: .8; }
+.item.on .thumb { border-color: var(--c); }
+.item input[type=checkbox] { appearance: none; -webkit-appearance: none; width: 34px; height: 34px; margin: 0; border-radius: 50%; border: 2px solid var(--field); background: #fff; cursor: pointer; transition: background-color .18s, border-color .18s, transform .12s; }
+.item input[type=checkbox]:active { transform: scale(.92); }
+.item input[type=checkbox]:checked { background: var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 20px no-repeat; border-color: var(--c); }
+.item .name { display: block; font-weight: 800; font-size: 1.02rem; line-height: 1.25; cursor: pointer; }
+.item .look { display: block; color: var(--muted); font-size: .86rem; margin-top: 3px; }
+.price { text-align: right; white-space: nowrap; }
+.price b { display: block; font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.item.on .price b { color: var(--c); }
+.price small { display: block; font-size: .76rem; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+.fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.fields.two { grid-template-columns: 1fr 1fr; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 800; border-radius: 99px; padding: 4px 10px; background: var(--field-bg); color: var(--muted); }
+.chip.good { background: var(--good-bg); color: var(--good); }
+.chip.mid { background: var(--mid-bg); color: var(--mid); }
+.chip.bad { background: var(--bad-bg); color: var(--bad); }
+.chip.on { background: var(--c); color: #fff; }
+
+/* lo nuevo */
+.addcard { background: var(--card); border-radius: var(--r); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; border: 1.5px dashed color-mix(in srgb, var(--c) 45%, #fff); }
+.addcard h3 { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.addcard .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.addcard .grid .wide { grid-column: 1 / -1; }
+.err { color: var(--bad); font-size: .85rem; font-weight: 700; min-height: 1.3em; margin-top: 6px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 14px; border: 0; font-weight: 800; font-size: .95rem; transition: background-color .18s, transform .12s; }
+.btn:active { transform: scale(.98); }
+.btn.full { width: 100%; }
+.btn.main { background: var(--c); color: #fff; }
+.btn.gold { background: var(--gold); color: var(--gold-ink); }
+.btn.ghost { background: transparent; border: 1.5px solid var(--field); color: var(--ink); }
+.btn.del { background: transparent; color: var(--bad); border: 1.5px solid #fecaca; min-height: 40px; font-size: .85rem; padding: 0 12px; }
+.btn.del.confirm { background: var(--bad); color: #fff; border-color: var(--bad); }
+.custom-name input { font-weight: 800 !important; font-size: 1.02rem !important; }
+.custom-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+.empty { text-align: center; color: var(--muted); padding: 22px 12px; border: 1.5px dashed var(--field); border-radius: var(--r); font-size: .92rem; }
+.addlink { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin-top: 4px; border: 1.5px dashed var(--field); border-radius: var(--r); background: transparent; color: var(--muted); font-weight: 800; }
+
+/* ticket y consejos */
+.card { background: var(--card); border-radius: var(--r); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+.card h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 8px; }
+.receipt { position: relative; background: #fffdf6; border-radius: 18px 18px 0 0; padding: 18px 16px 22px; box-shadow: var(--shadow); font-variant-numeric: tabular-nums; }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; background: radial-gradient(circle at 10px -2px, transparent 9px, #fffdf6 10px) 0 0 / 20px 10px repeat-x; }
+.receipt h3 { text-align: center; font-size: 1.3rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.receipt .meta { text-align: center; color: var(--muted); font-size: .95rem; margin: 2px 0 12px; }
+.rline { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; padding: 12px 0; border-bottom: 1.5px dashed #e8e2cc; font-size: 1.12rem; font-weight: 600; }
+.rline small { color: var(--muted); font-size: .98rem; }
+.rline b { font-weight: 800; text-align: right; font-size: 1.15rem; }
+.rctl { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.rctl .qb { width: 44px; height: 40px; border-radius: 12px; border: 1.5px solid #e2d9b8; background: #fff; color: var(--ink); font-size: 1.3rem; font-weight: 800; line-height: 1; }
+.rctl .qb:active { background: #fdf6dd; }
+.rctl .qv { min-width: 34px; text-align: center; font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.rctl .qlbl { font-size: .85rem; color: var(--muted); font-weight: 700; }
+.rctl .rm { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #fecaca; background: transparent; color: var(--bad); font-weight: 800; font-size: .88rem; }
+.rline.kithead { background: #fdf6dd; border-radius: 12px; padding: 10px 10px 12px; border-bottom: 0; margin: 6px 0; }
+.rtotal { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; font-size: 1.6rem; font-weight: 800; }
+.notice { background: var(--mid-bg); color: var(--mid); border-radius: 14px; padding: 12px 14px; font-size: .92rem; font-weight: 600; margin-top: 22px; }
+.notice.bad { background: var(--bad-bg); color: var(--bad); }
+.btnrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.toast { color: var(--good); font-weight: 800; min-height: 1.4em; margin-top: 8px; text-align: center; }
+/* gráfico de ganancias: barras horizontales en HTML; azul = inversión, verde = ganancia (validado con dataviz: PASS, CVD tritan 6.4 → con separación de 2px y etiquetas directas) */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat { background: var(--field-bg); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.stat small { display: block; font-size: .75rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+.stat b { display: block; font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat span { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.sw.inv, .seg.inv { background: #4f6bd8; }
+.sw.gan, .seg.gan { background: #059669; }
+.brow { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.brow:last-child { border-bottom: 0; }
+.bhead { display: flex; justify-content: space-between; gap: 10px; font-size: .95rem; font-weight: 800; margin-bottom: 6px; }
+.bhead span { font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.btrack { display: flex; gap: 2px; height: 16px; border-radius: 0 4px 4px 0; }
+.seg { height: 100%; min-width: 2px; }
+.seg:last-child { border-radius: 0 4px 4px 0; }
+.bnote { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .84rem; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.bnote b { color: var(--ink); }
+.neg { color: var(--bad) !important; }
+table.data { font-size: .88rem; }
+table.data th { text-align: left; color: var(--muted); font-size: .75rem; text-transform: uppercase; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+table.data td.r, table.data th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+textarea { width: 100%; min-height: 300px; resize: vertical; font: .95rem/1.5 ui-monospace, Consolas, monospace; border: 1.5px solid var(--field); border-radius: 12px; padding: 10px; background: var(--field-bg); color: var(--ink); margin-top: 8px; }
+details { border-top: 1px solid var(--line); padding: 12px 0; }
+details:first-of-type { border-top: 0; padding-top: 0; }
+summary { font-weight: 800; cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+ul { margin: 8px 0 0; padding-left: 20px; }
+li { margin-bottom: 5px; font-size: .94rem; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+td { padding: 10px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+/* dock flotante */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 0 max(10px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 10px) max(10px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+.dock-in { pointer-events: auto; max-width: 800px; margin: 0 auto; display: flex; align-items: center; gap: 12px; min-height: var(--dockh); padding: 10px 10px 10px 12px; border-radius: 24px; color: #fff; background: #0f172aeb; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 10px 30px #0f172a40; }
+.ring { width: 56px; height: 56px; flex: 0 0 auto; position: relative; }
+.ring svg { width: 56px; height: 56px; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 6; }
+.ring .track { stroke: #ffffff22; }
+.ring .val { stroke: #34d399; stroke-linecap: round; transition: stroke-dashoffset .3s ease-out, stroke .2s; }
+.ring .val.over { stroke: #f87171; }
+.ring span { position: absolute; inset: 0; display: grid; place-items: center; font-size: .72rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dock .txt { flex: 1; min-width: 0; }
+.dock small { display: block; font-size: .76rem; font-weight: 700; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock small.over { color: #fca5a5; }
+.dock .big { display: block; font-size: 1.6rem; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; transition: transform .15s ease-out; transform-origin: left center; }
+.dock .big.bump { transform: scale(1.07); }
+.dock .btn { flex: 0 0 auto; }
+
+@media (max-width: 520px) {
+  .item .head { grid-template-columns: 34px 68px minmax(0, 1fr); grid-template-areas: "chk img body" "chk img price"; row-gap: 4px; }
+  .thumb { width: 68px; height: 68px; }
+  .item .head .price { text-align: left; display: flex; align-items: baseline; gap: 8px; }
+  .hero-cards { grid-template-columns: 1fr 1fr; }
+  .fields { grid-template-columns: 1fr 1fr; }
+  .fields .f:nth-child(3) { grid-column: 1 / -1; }
+  .fields.two .f:nth-child(3) { grid-column: auto; }
+  .addcard .grid { grid-template-columns: 1fr 1fr; }
+  .dock .btn span.lbl { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+
+<header><div class="wrap">
+  <span class="kicker"><span data-icon="star"></span>Barrio Meiggs · viernes 27 de noviembre</span>
+  <h1>Compras para la<br><em>feria navideña</em></h1>
+  <p class="sub">Toca el círculo de cada producto que eliges y se suma abajo. Corrige precio o cantidad si cambió.</p>
+  <div class="hero-cards">
+    <div class="glass"><label for="budget">Mi presupuesto</label><input id="budget" type="number" inputmode="numeric" min="0" step="1000"></div>
+    <div class="glass"><small>Ganancia en la feria</small><b id="vGain">$0</b></div>
+  </div>
+</div></header>
+
+<nav class="tabs" aria-label="Secciones"><div class="wrap" id="tabs" role="tablist"></div></nav>
+
+<main class="wrap">
+  <div id="sections"></div>
+
+  <section data-panel="nuevo" style="--c:#0d9488;--cs:#e6f6f4" hidden>
+    <div class="banner"><div class="top"><div class="ico" data-icon="plus"></div><div><h2>Lo nuevo que vi</h2><span class="trend">Solo tus anotaciones</span></div></div>
+      <p>¿Encontraste algo que no está en la lista? Anótalo aquí. Puedes editarlo, eliminarlo y marcarlo para sumarlo al total.</p>
+      <div class="nums"><div><small>Anotados</small><b id="nCount">0</b></div><div><small>Elegido</small><b id="sum-nuevo">$0</b></div><div><small>Ganancia</small><b id="gain-nuevo">$0</b></div></div></div>
+    <form class="addcard" id="addForm" autocomplete="off">
+      <h3><span data-icon="plus"></span>Anotar producto nuevo</h3>
+      <div class="grid">
+        <label class="f wide"><span>¿Qué es?</span><input type="text" id="nName" maxlength="80" placeholder="Ej: Mini proyector de estrellas"></label>
+        <label class="f"><span>Precio $</span><input type="number" inputmode="numeric" min="0" id="nM"></label>
+        <label class="f"><span>Cantidad</span><input type="number" inputmode="numeric" min="0" id="nQ" value="1"></label>
+        <label class="f"><span>Vendo a $</span><input type="number" inputmode="numeric" min="0" id="nV"></label>
+        <label class="f wide"><span>Nota (local, contacto, detalle)</span><input type="text" id="nNote" maxlength="140" placeholder="Ej: Galería San Alfonso, local 12"></label>
+      </div>
+      <div class="err" id="nErr" role="alert"></div>
+      <button class="btn main full" type="submit"><span data-icon="plus"></span>Agregar a mi lista</button>
+    </form>
+    <div id="customList"></div>
+  </section>
+
+  <section data-panel="ganancias" style="--c:#047857;--cs:#e7f6ef" hidden>
+    <div class="banner"><div class="top"><div class="ico" data-icon="chart"></div><div><h2>Mis ganancias</h2><span class="trend">Según lo que marcaste</span></div></div>
+      <p>Cuánto inviertes, cuánto vendes y cuánto te queda en la feria. Se actualiza al marcar o cambiar precios.</p></div>
+    <div class="card"><div class="stats">
+      <div class="stat"><small>Inversión</small><b id="gInv">$0</b><span>lo que pagas en Meiggs</span></div>
+      <div class="stat"><small>Venta estimada</small><b id="gVen">$0</b><span>si vendes todo</span></div>
+      <div class="stat"><small>Ganancia</small><b id="gGan">$0</b><span id="gBag">descontando bolsas</span></div>
+      <div class="stat"><small>Margen</small><b id="gMar">0%</b><span id="gRet">de cada venta</span></div>
+    </div></div>
+    <div class="card"><h3>Por categoría</h3>
+      <div class="legend"><span><i class="sw inv"></i>Inversión</span><span><i class="sw gan"></i>Ganancia</span><span>Barra completa = venta</span></div>
+      <div id="chartCat"></div></div>
+    <div class="card"><h3>Productos que más ganan</h3>
+      <div class="legend"><span><i class="sw inv"></i>Inversión</span><span><i class="sw gan"></i>Ganancia</span></div>
+      <div id="chartTop"></div></div>
+    <div class="card"><details><summary>Ver como tabla</summary><div style="overflow-x:auto;margin-top:8px"><table class="data"><thead><tr><th>Categoría</th><th class="r">Inversión</th><th class="r">Venta</th><th class="r">Ganancia</th><th class="r">Margen</th></tr></thead><tbody id="gTable"></tbody></table></div></details>
+      <p class="muted" style="margin-top:8px">Ganancia = venta − inversión − $150 de bolsa por unidad. No descuenta puesto ni transporte. Lo nuevo sin precio de venta cuenta solo como inversión.</p></div>
+  </section>
+
+  <section data-panel="ticket" style="--c:#b45309;--cs:#fef3c7" hidden>
+    <div class="receipt">
+      <h3>Mi ticket</h3>
+      <div class="meta">Meiggs · Navidad 2026</div>
+      <div id="finalBody"></div>
+      <div class="rtotal"><span>Total</span><span id="finalTotal">$0</span></div>
+    </div>
+    <div id="budgetAlert" class="notice"></div>
+    <div class="btnrow"><button class="btn main" id="copy">Copiar ticket</button><button class="btn ghost" id="reset">Desmarcar todo</button></div>
+    <div class="toast" id="toast" role="status"></div>
+    <textarea id="sumtxt" readonly aria-label="Ticket en texto"></textarea>
+  </section>
+
+  <section data-panel="tips" style="--c:#334155;--cs:#eef2f6" hidden>
+    <div class="card">
+      <h3>Qué revisar antes de pagar</h3>
+      <details open><summary>Powerbank 10.000 mAh / combo Y22</summary><ul>
+        <li>Que cargue un teléfono real y que el indicador funcione.</li>
+        <li>Prueba puertos, cable 3 en 1 y panel LED. Revisa conectores sueltos, calor e hinchazón.</li>
+        <li>Pide capacidad impresa, garantía por falla y boleta.</li>
+        <li>No prometas que el panel solar lo recarga rápido.</li></ul></details>
+      <details><summary>Linternas, lámparas y radio</summary><ul>
+        <li>Prueba todos los modos, la carga y la manivela.</li>
+        <li>Pregunta autonomía, batería y si trae cable.</li></ul></details>
+      <details><summary>Caja del Kit Apagón</summary><ul>
+        <li>Sí, compra caja vacía: kraft con tapa (~25×20×10 cm) para regalo, o plástica con tapa si la quieres reutilizable.</li>
+        <li>Con extras (lámpara, radio, botiquín) usa una caja de ~30×22×12 cm.</li>
+        <li>Mide todo junto y deja 2 cm de holgura. Guarda el stock lejos del sol y la humedad.</li></ul></details>
+      <details><summary>Juguetes y belleza</summary><ul>
+        <li>Solo genéricos. Los falsificados de marca (Stitch, Labubu, Sonic) son ilegales y pueden decomisarlos.</li>
+        <li>Revisa costuras, piezas, pilas, vencimiento y sellos.</li></ul></details>
+    </div>
+    <div class="card">
+      <h3>Dónde comprar cada cosa</h3>
+      <table><tbody>
+        <tr><td><b>Kolm</b><br><span class="muted">San Alfonso 259 (local 3-4) y 558</span></td><td>Kit Apagón y tecnología</td></tr>
+        <tr><td><b>Importadora Teemy</b><br><span class="muted">San Alfonso 580 · mínimo $100.000</span></td><td>Juguetes y peluches</td></tr>
+        <tr><td><b>VM Express</b><br><span class="muted">Bascuñán Guerrero 398</span></td><td>Juguetes y Navidad</td></tr>
+        <tr><td><b>Galerías / Ali Chile</b><br><span class="muted">Bascuñán Guerrero 222 · no verificada</span></td><td>Moda, belleza, botiquín, silbatos</td></tr>
+        <tr><td><b>Embalados</b> (al final)<br><span class="muted">Bascuñán Guerrero 427 · hasta 18:00</span></td><td>Cajas, relleno, bolsas herméticas</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h3>Qué vender y cómo</h3>
+      <ul>
+        <li><b>Kit Básico:</b> powerbank + linterna + caja + tarjeta. Precio sugerido $19.990.</li>
+        <li><b>Kit Familiar:</b> suma lámpara, radio con manivela, pilas, silbato y manta. Precio sugerido $34.990.</li>
+        <li><b>Zonas de precio:</b> canasto "todo a $1.500", mesa "todo a $2.990" y regalos grandes al fondo.</li>
+        <li><b>Mercado Libre:</b> solo lo que vale más de $15.000. Bajo eso, comisión y despacho se comen la ganancia.</li>
+      </ul>
+      <p class="notice" style="margin-top:12px">Vende el kit como iluminación y respaldo de carga para cortes de luz. Aunque lleve botiquín o manta, no lo presentes como kit SENAPRED completo ni para 72 horas. <a target="_blank" rel="noopener" href="https://www.senapred.gob.cl/kit-de-emergencia/">Ver SENAPRED ↗</a></p>
+    </div>
+    <div class="card">
+      <h3>Fuentes</h3>
+      <ul class="muted">
+        <li>Precios base: tu Excel (fotos de Meiggs del 13/08/2026) y estimaciones sin cotizar. Confirma en el local.</li>
+        <li>Tendencias: <a href="https://www.mercadolibre.cl/blog/guia-de-juguetes-para-navidad" target="_blank" rel="noopener">Mercado Libre Chile</a>, <a href="https://abcnews.com/shop/story/top-trending-toys-2026/?id=136566666" target="_blank" rel="noopener">juguetes en tendencia 2026 (ABC)</a>, <a href="https://www.today.com/shop/the-toy-insider-hottest-toys-2026-rcna596659" target="_blank" rel="noopener">Toy Insider 2026</a>, <a href="https://www.nmas.com.mx/sociedad/regalos-navidad-que-dar-2026-google-revela-productos-mas-buscan-mexicanos/" target="_blank" rel="noopener">Google, regalos más buscados 2026</a> y Google "Holiday 100".</li>
+        <li><a href="https://kolm.cl/informacion" target="_blank" rel="noopener">Kolm</a> · <a href="https://bussyn.com/proveedores/meiggs" target="_blank" rel="noopener">Bussyn</a> · <a href="https://embalados.cl/tiendas-y-horarios/" target="_blank" rel="noopener">Embalados</a></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Fotos de referencia</h3>
+      <p class="muted">Las fotos son de referencia, no del producto exacto. Powerbanks, linternas, inflador, esfera de plasma, lámpara, luz solar y quitapelos: tus fotos de Meiggs (13/08/2026). El resto, de Wikimedia Commons:</p>
+      <ul class="muted" id="credits">
+<li><a href="https://commons.wikimedia.org/wiki/File:Costume_Jewelry.jpg" target="_blank" rel="noopener">Aros</a>: No machine-readable author provided. Detlef thomas · Public domain</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:033Aa._Gift_bag.jpg" target="_blank" rel="noopener">Bolsa de regalo</a>: GAlexandrova · CC BY-SA 4.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:First-aid_travel_kit_1.jpg" target="_blank" rel="noopener">Botiquín</a>: Renée Kools · CC BY 4.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Original_Cardboard_Box_For_Effanbee_Doll_-_DPLA_-_8c69a27a38f65e15ce7bf32bc8d4f3aa_(page_13).jpg" target="_blank" rel="noopener">Caja</a>: autor en Wikimedia · Public domain</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:ChristmasStockingsHung_wb.jpg" target="_blank" rel="noopener">Calcetines</a>: autor en Wikimedia · CC BY-SA 3.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Brushing_and_Detangling_Long_Hair_-_50901903096.jpg" target="_blank" rel="noopener">Cepillo</a>: geehairimages · CC BY 2.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Brown_gift_box_with_red_ribbon_and_bow.jpg" target="_blank" rel="noopener">Cinta de regalo</a>: Shixart1985 · CC BY 2.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:3_big_claw_clips_for_thick_long_hair.png" target="_blank" rel="noopener">Pinches garra</a>: Hellomarina · CC BY-SA 4.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Chemical-light01.jpg" target="_blank" rel="noopener">Barras luminosas</a>: Snow64 (talk) · Public domain</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Santa_Claus_cap.jpg" target="_blank" rel="noopener">Gorro navideño</a>: Tuphuggy · CC BY-SA 4.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Jenga_Jokoenea.jpg" target="_blank" rel="noopener">Juego de mesa</a>: Ksarasola · CC BY-SA 4.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Chiang_Mai,_Thailand,_Party,_Laser_lights.jpg" target="_blank" rel="noopener">Láser</a>: Vyacheslav Argenberg · CC BY 4.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Emergency_blanket_20110709.jpg" target="_blank" rel="noopener">Manta térmica</a>: Tobosha · Public domain</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Make_Up_Set,_Palettes_and_Brushes_-_50921483638.jpg" target="_blank" rel="noopener">Maquillaje</a>: geehairimages · CC BY 2.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:GA100_Mic.png" target="_blank" rel="noopener">Micrófono</a>: 多多123 · CC BY 4.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Wenger_EvoGrip_S17.JPG" target="_blank" rel="noopener">Cortaplumas</a>: D-M Commons · CC BY-SA 3.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Three_cuddly_toys_-_a_doggie,_a_larger_fantasy_dog_by_A.C._Muller-van_der_Klift_and_a_dromedary,_2020.jpg" target="_blank" rel="noopener">Peluche</a>: Hansmuller · CC BY-SA 4.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:AA_VARTA_battery-side_PNr%C2%B00782.jpg" target="_blank" rel="noopener">Pilas</a>: D-Kuru · CC BY-SA 4.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Real_Looking_Reborn_Doll.jpg" target="_blank" rel="noopener">Muñeca</a>: CindyTalk · CC BY-SA 3.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Remote-controlled_Car_Enthusiasts_Start_Club_in_Kuwait_DVIDS129829.jpg" target="_blank" rel="noopener">Autos RC</a>: Staff Sgt. William Watson Martin · Public domain</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Distler_Zugpackung.jpg" target="_blank" rel="noopener">Tren</a>: Michael Linnenbach · CC BY-SA 4.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Smartphone_tripod_braces.jpg" target="_blank" rel="noopener">Trípode</a>: Draco flavus · CC BY-SA 3.0</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:ActiveSound_wireless_earbuds_by_Hykker_(POJM200483).jpg" target="_blank" rel="noopener">Audífonos</a>: Warszawska róg Szerokiej w Tomaszowie Mazowieckim, · Public domain</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Zip-Lock-Bag-Zipper-2.jpg" target="_blank" rel="noopener">Bolsa hermética</a>: Galzigler · FAL</li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Petzl_LED_outdoor_headlamp,_off_position_in_Prague.jpg" target="_blank" rel="noopener">Linterna frontal</a>: Frettie · CC BY 3.0</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div class="dock" role="status" aria-live="polite"><div class="dock-in">
+  <div class="ring" aria-hidden="true"><svg viewBox="0 0 56 56"><circle class="track" cx="28" cy="28" r="24"/><circle class="val" id="ringVal" cx="28" cy="28" r="24"/></svg><span id="ringPct">0%</span></div>
+  <div class="txt"><small id="bInfo">0 productos</small><span class="big" id="bTotal">$0</span><small id="bLeft"></small></div>
+  <button class="btn gold" id="toTicket"><span data-icon="receipt"></span><span class="lbl">Ver ticket</span></button>
+</div></div>
+
+<script>
+(function () {
+  "use strict";
+  var BAG = 150;
+  var KEY = "meiggs-checklist-v4"; // misma clave que antes: se conservan marcas y precios
+
+  // Íconos estilo Lucide (SVG en línea)
+  var ICONS = {
+    zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+    phone: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+    star: '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/>',
+    sparkles: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/>',
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+    plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    receipt: '<path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 1V2l-1 1-3-2-3 2-3-2-3 2-3-2z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    bulb: '<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 16v2M12 11v7M17 6v12"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'
+  };
+  function icon(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + "</svg>"; }
+
+  // Fotos de referencia en img/ (fotos tuyas de Meiggs o Wikimedia Commons; créditos en Consejos). Sin foto = ícono.
+  var IMG = {};
+  ("y22 gd1924 caja cinta frontal lampara pilas glow manta botiquin zip navaja hb7139 wisdom inflador tws mic solar linterna tripode " +
+   "peluche reborn juegomesa rc tren garra maquillaje cepillo calcetines aros plasma laser quitapelos gorros bolsas").split(" ").forEach(function (k) { IMG[k] = k; });
+  IMG.cajag = "caja";
+
+  // q = cantidad sugerida (en el kit: por kit). basic/family: qué marca cada botón de kit. opt: va en "Extras".
+  var SECTIONS = [
+    { id: "kit", nav: "Kit Apagón", icon: "zap", c: "#c2410c", cs: "#fff1e6", title: "Kit Apagón", tag: "Tu producto estrella · score 86/100", kit: true,
+      text: "Cantidades por kit; se multiplican por la cantidad de kits.",
+      items: [
+        { id: "y22", name: "Combo Powerbank Y22 10.000 mAh", m: 8900, q: 1, basic: 1, family: 1, look: "Código 1402. Powerbank + panel LED + cargador auto + cable 3 en 1." },
+        { id: "gd1924", name: "Linterna solar LED GD-1924", m: 2500, q: 1, basic: 1, family: 1, look: "Código 1924A. Si no hay, TY-8929 (código 8929) a $2.000." },
+        { id: "caja", name: "Caja kraft con tapa ~25×20×10 cm", m: 900, q: 1, basic: 1, look: "En Embalados. Para el Kit Familiar usa la caja grande." },
+        { id: "relleno", name: "Relleno de papel / separadores", m: 200, q: 1, basic: 1, family: 1, look: "Para que nada se golpee dentro." },
+        { id: "tarjeta", name: "Tarjeta de instrucciones + sticker", m: 300, q: 1, basic: 1, family: 1, look: "Instrucciones de carga y tus datos." },
+        { id: "cinta", name: "Cinta o lazo de regalo", m: 150, q: 1, basic: 1, family: 1, look: "Precio por kit." },
+        { id: "cajag", name: "Caja grande con tapa ~30×22×12 cm", m: 1500, q: 1, opt: 1, family: 1, look: "Cabe lámpara, radio y botiquín." },
+        { id: "frontal", name: "Linterna frontal LED recargable", m: 2000, q: 1, opt: 1, family: 1, look: "Manos libres para cocinar o bajar escaleras a oscuras." },
+        { id: "lampara", name: "Lámpara LED de camping recargable", m: 3000, q: 1, opt: 1, family: 1, look: "Ilumina una pieza entera. Mejor si también carga el celular." },
+        { id: "pushlight", name: "Luces LED adhesivas a pilas (pack 3)", m: 2500, q: 1, opt: 1, look: "Se pegan en pasillo, baño o escalera." },
+        { id: "radio", name: "Radio solar con manivela y linterna", m: 6000, q: 1, opt: 1, family: 1, look: "Funciona sin pilas: solar o a manivela. Prueba sintonía FM." },
+        { id: "pilas", name: "Pilas AA/AAA (pack 4)", m: 1000, q: 1, opt: 1, family: 1, look: "Del tamaño exacto que usen linterna y luces." },
+        { id: "glow", name: "Barras luminosas (pack 5)", m: 1000, q: 1, opt: 1, look: "Luz sin pilas, segura para niños." },
+        { id: "silbato", name: "Silbato de emergencia", m: 300, q: 1, opt: 1, family: 1, look: "Barato y útil para pedir ayuda." },
+        { id: "manta", name: "Manta térmica de aluminio", m: 700, q: 1, opt: 1, family: 1, look: "Guarda el calor si el corte es de noche." },
+        { id: "botiquin", name: "Mini botiquín de bolsillo", m: 2500, q: 1, opt: 1, look: "Parches, gasa y alcohol gel. Revisa vencimientos." },
+        { id: "zip", name: "Bolsa hermética para documentos", m: 300, q: 1, opt: 1, family: 1, look: "Carnet y papeles protegidos del agua." },
+        { id: "navaja", name: "Cortaplumas multiuso", m: 1500, q: 1, opt: 1, look: "Opcional. Mejor no incluirlo si el regalo es para menores." }
+      ] },
+    { id: "tech", nav: "Tecnología", icon: "phone", c: "#1d4ed8", cs: "#e8efff", title: "Tecnología", tag: "Audífonos, powerbanks y micrófonos +115%",
+      text: "Regalos útiles que se venden bien en diciembre. Prueba todo lo que tenga batería.",
+      items: [
+        { id: "hb7139", name: "Powerbank + linterna HB-7139", m: 8900, q: 6, v: 16990, look: "Código 12208. 4 funciones, carga solar." },
+        { id: "wisdom", name: "Powerbank Wisdomup 10.000 mAh", m: 7900, q: 6, v: 14990, look: "Código 12028. Que diga 10.000 mAh en la caja." },
+        { id: "inflador", name: "Inflador inalámbrico", m: 15900, q: 4, v: 27990, look: "Código 11501. El que más gana por unidad." },
+        { id: "tws", name: "Audífonos inalámbricos TWS", m: 5000, q: 6, v: 11990, look: "Pruébalos con tu celular. Sin imitaciones de marca." },
+        { id: "mic", name: "Micrófono de solapa para celular", m: 3000, q: 6, v: 7990, look: "Con adaptador USB-C y Lightning." },
+        { id: "solar", name: "Luz solar de pared con sensor", m: 1900, q: 12, v: 4990, look: "Tapa el sensor con la mano para probarla." },
+        { id: "linterna", name: "Linterna LED solar (suelta)", m: 2500, q: 12, v: 4990, look: "La misma del kit: cómprala junto para precio por mayor." },
+        { id: "proyector", name: "Proyector de galaxia / luz nocturna", m: 6000, q: 6, v: 12990, look: "Regalo de moda para piezas de niños y gamers. Prueba que gire y cambie colores." },
+        { id: "tripode", name: "Trípode selfie con control bluetooth", m: 3000, q: 6, v: 6990, look: "Para quienes graban videos y TikToks. Revisa que el control conecte." }
+      ] },
+    { id: "toys", nav: "Juguetes", icon: "star", c: "#be185d", cs: "#fde8f2", title: "Juguetes en tendencia", tag: "Squishies, K-pop, reborn y coleccionables",
+      text: "Lo más vendido la Navidad pasada en Mercado Libre Chile, más lo que explota en 2026: squishies, huevos que eclosionan y juegos sin pantalla. Solo genéricos.",
+      items: [
+        { id: "peluche", name: "Peluches 25-30 cm (capibara, kawaii)", m: 3500, q: 12, v: 7990, look: "Estilo K-pop y kawaii lideran. Revisa costuras. Nada con logo sin licencia." },
+        { id: "slime", name: "Squishies (mochi, taba squishy)", m: 600, q: 24, v: 1500, look: "El boom de 2026: jugueterías de EE.UU. no dan abasto. Ideal canasto \"todo a $1.500\"." },
+        { id: "blind", name: "Cajas sorpresa y llaveros de peluche", m: 1200, q: 24, v: 2990, look: "Coleccionables estilo Labubu genérico, para la mesa \"todo a $2.990\"." },
+        { id: "huevo", name: "Huevo de dinosaurio que eclosiona", m: 1500, q: 12, v: 3990, look: "Se pone en agua y nace el dino. Tendencia 2026 en las listas de Amazon." },
+        { id: "reborn", name: "Muñeca reborn genérica", m: 9000, q: 3, v: 19990, look: "Muy buscada en Mercado Libre Chile. Revisa terminaciones y olor del vinilo." },
+        { id: "juegomesa", name: "Juego de mesa familiar (torre de bloques, cartas)", m: 2500, q: 6, v: 5990, look: "Los juegos sin pantalla vuelven fuerte. Solo genéricos." },
+        { id: "burbujas", name: "Pistolas de burbujas", m: 2000, q: 12, v: 4990, look: "Pide probar una con pilas." },
+        { id: "rc", name: "Auto a control remoto chico", m: 6000, q: 6, v: 12990, look: "Prueba que funcione." },
+        { id: "tren", name: "Tren clásico a pila", m: 5000, q: 4, v: 11990, look: "Revisa que estén todas las piezas." }
+      ] },
+    { id: "moda", nav: "Moda y belleza", icon: "sparkles", c: "#6d28d9", cs: "#f1eafe", title: "Moda y belleza", tag: "Spa en casa +400%, sets de regalo",
+      text: "Accesorios baratos que se venden en pack y sets para regalar.",
+      items: [
+        { id: "garra", name: "Pinches garra para el pelo", m: 400, q: 36, v: 834, look: "Se venden 3 por $2.500. Pregunta precio por docena." },
+        { id: "maquillaje", name: "Set de maquillaje o manicure", m: 4000, q: 6, v: 9990, look: "Revisa vencimiento y sello." },
+        { id: "mascaraled", name: "Máscara LED facial", m: 12000, q: 2, v: 24990, look: "Belleza tech, tendencia 2026. Revisa cargador y modos de color." },
+        { id: "cepillo", name: "Cepillo desenredante y cuidado capilar", m: 1500, q: 12, v: 3990, look: "El cuidado del pelo es lo que más crece en búsquedas de belleza 2026." },
+        { id: "guasha", name: "Rodillo facial / gua sha", m: 1500, q: 6, v: 4990, look: "Mejor en caja individual." },
+        { id: "calcetines", name: "Calcetines navideños", m: 800, q: 24, v: 2000, look: "Tallas adulto y niño." },
+        { id: "aros", name: "Aros y joyería fantasía", m: 500, q: 24, v: 1500, look: "En tarjeta o bolsita." }
+      ] },
+    { id: "navidad", nav: "Navidad", icon: "gift", c: "#b91c1c", cs: "#fdeaea", title: "Navidad y regalos", tag: "Completa el puesto y sube cada venta",
+      text: "Se venden solos en diciembre. Lo que se enciende sirve de vitrina.",
+      items: [
+        { id: "plasma", name: "Esfera de plasma", m: 6900, q: 6, v: 13990, look: "Pruébala en el local." },
+        { id: "laser", name: "Mini láser de fiesta", m: 1000, q: 12, v: 2990, look: "Prueba que encienda." },
+        { id: "quitapelos", name: "Kit quitapelos mascota", m: 5680, q: 6, v: 11990, look: "Códigos 11043, 11481, 06061, 01039, 01541." },
+        { id: "luces", name: "Guirnalda de luces LED", m: 1500, q: 12, v: 3990, look: "Las de pilas se muestran encendidas." },
+        { id: "gorros", name: "Gorros navideños y cintillos", m: 600, q: 24, v: 1500, look: "Precio por docena." },
+        { id: "bolsas", name: "Bolsas de regalo", m: 150, q: 50, v: 500, look: "Cómpralas al final: abultan." }
+      ] }
+  ];
+  var EXTRA_TABS = [
+    { id: "nuevo", nav: "Lo nuevo", icon: "plus", c: "#0d9488", cs: "#e6f6f4" },
+    { id: "ganancias", nav: "Ganancias", icon: "chart", c: "#047857", cs: "#e7f6ef" },
+    { id: "ticket", nav: "Mi ticket", icon: "receipt", c: "#b45309", cs: "#fef3c7" },
+    { id: "tips", nav: "Consejos", icon: "bulb", c: "#334155", cs: "#eef2f6" }
+  ];
+
+  // ---------- estado ----------
+  function fresh() { return { budget: 300000, kits: 6, kitV: 19990, items: {}, custom: [], tab: "kit" }; }
+  var state = fresh();
+  try { var saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) Object.assign(state, saved); } catch (e) {}
+  if (!Array.isArray(state.custom)) state.custom = [];
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function st(it) {
+    if (!state.items[it.id]) state.items[it.id] = { c: false, m: it.m, q: it.q, v: it.v || 0 };
+    return state.items[it.id];
+  }
+  var ALL = [];
+  SECTIONS.forEach(function (s) { s.items.forEach(function (it) { ALL.push({ sec: s, it: it }); }); });
+  function byId(id) { for (var i = 0; i < ALL.length; i++) if (ALL[i].it.id === id) return ALL[i]; }
+  function cById(id) { for (var i = 0; i < state.custom.length; i++) if (state.custom[i].id === id) return state.custom[i]; }
+  function units(x) { var s = st(x.it); return x.sec.kit ? s.q * state.kits : s.q; }
+
+  // ---------- cálculos: solo suma lo marcado ----------
+  function money(x) { return (x < 0 ? "-$" : "$") + Math.round(Math.abs(x)).toLocaleString("es-CL"); }
+  function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? Math.round(n) : 0; }
+  function gainUnit(m, v) { return v - m - BAG; }
+  function kitCost() { return SECTIONS[0].items.reduce(function (t, it) { var s = st(it); return t + (s.c ? s.m * s.q : 0); }, 0); }
+  function customGain(n) { return n.v ? gainUnit(n.m, n.v) * n.q : 0; }
+  function totals() {
+    var total = 0, gain = 0, n = 0, kitOn = false;
+    ALL.forEach(function (x) {
+      var s = st(x.it); if (!s.c) return;
+      var u = units(x); n++; total += s.m * u;
+      if (x.sec.kit) kitOn = true; else gain += gainUnit(s.m, s.v) * u;
+    });
+    // shortcut: el kit cuenta en la ganancia apenas marcas un componente; para exactitud, marca el kit completo
+    if (kitOn) gain += gainUnit(kitCost(), state.kitV) * state.kits;
+    state.custom.forEach(function (c) { if (!c.c) return; n++; total += c.m * c.q; gain += customGain(c); });
+    return { total: total, gain: gain, n: n };
+  }
+  console.assert(gainUnit(11600, 19990) === 8240, "fórmula ganancia feria");
+  var basicCost = SECTIONS[0].items.reduce(function (t, it) { return t + (it.basic ? it.m * it.q : 0); }, 0);
+  var familyCost = SECTIONS[0].items.reduce(function (t, it) { return t + (it.family ? it.m * it.q : 0); }, 0);
+  console.assert(basicCost === 12950 && familyCost === 26850, "costo de los kits");
+  console.assert(customGain({ m: 1000, q: 3, v: 2500 }) === 4050 && customGain({ m: 1000, q: 3, v: 0 }) === 0, "ganancia de lo nuevo");
+
+  // ---------- render ----------
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function field(label, attrs, val, type) {
+    return '<label class="f"><span>' + label + '</span><input type="' + (type || "number") + '"' + (type ? "" : ' inputmode="numeric" min="0"') + " " + attrs + ' value="' + esc(val) + '"></label>';
+  }
+
+  function row(sec, it) {
+    var s = st(it), id = it.id, a = function (k) { return 'id="' + k + "-" + id + '" data-id="' + id + '" data-k="' + k + '"'; };
+    var fields = sec.kit
+      ? '<div class="fields two">' + field("Precio $", a("m"), s.m) + field("Por kit", a("q"), s.q) + "</div>"
+      : '<div class="fields">' + field("Precio $", a("m"), s.m) + field("Cantidad", a("q"), s.q) + field("Vendo a $", a("v"), s.v) + "</div>";
+    var src = IMG[id] ? "img/" + IMG[id] + ".jpg" : "";
+    var thumb = src ? '<img class="thumb" src="' + src + '" alt="Foto de referencia: ' + esc(it.name) + '" loading="lazy" width="76" height="76" data-toggle="' + id + '">'
+      : '<div class="thumb" aria-hidden="true" data-toggle="' + id + '">' + icon(sec.icon) + "</div>";
+    return '<div class="item" id="row-' + id + '"><div class="head"><input type="checkbox" id="c-' + id + '" data-c="' + id + '" aria-label="Elegir ' + esc(it.name) + '">' + thumb +
+      '<div class="body"><label class="name" for="c-' + id + '">' + esc(it.name) + '</label><span class="look">' + esc(it.look) + "</span></div>" +
+      '<div class="price"><b id="tot-' + id + '"></b><small id="unit-' + id + '"></small></div></div>' + fields + '<div class="chips" id="res-' + id + '"></div></div>';
+  }
+
+  function bannerNums(id, kit) {
+    return '<div class="nums"><div><small>Elegidos</small><b id="cnt-' + id + '">0</b></div><div><small>Elegido</small><b id="sum-' + id + '">$0</b></div><div><small>' + (kit ? "Gano con kits" : "Ganancia") + '</small><b id="gain-' + id + '">$0</b></div></div>';
+  }
+
+  $("sections").innerHTML = SECTIONS.map(function (sec) {
+    var banner = '<div class="banner"><div class="top"><div class="ico">' + icon(sec.icon) + "</div><div><h2>" + esc(sec.title) + '</h2><span class="trend">' + esc(sec.tag) + "</span></div></div><p>" + esc(sec.text) + "</p>" + bannerNums(sec.id, sec.kit) + "</div>";
+    var body;
+    if (sec.kit) {
+      var base = sec.items.filter(function (it) { return !it.opt; }), extra = sec.items.filter(function (it) { return it.opt; });
+      body = '<div class="kitbox"><div class="fields two" style="margin-top:0">' +
+        '<label class="f"><span>Cantidad de kits</span><input id="kits" type="number" inputmode="numeric" min="1" max="200"></label>' +
+        '<label class="f"><span>Vendo cada kit a $</span><input id="kitV" type="number" inputmode="numeric" min="0" step="10"></label></div>' +
+        '<div class="chips" style="margin-top:12px"><span class="chip on">Costo por kit <b id="kitCost">$0</b></span><span class="chip good">Gano por kit <b id="kitGain">$0</b></span></div>' +
+        '<div class="presets"><button class="preset" data-preset="basic"><b>Kit Básico</b><small>' + money(basicCost) + " por kit · vende a $19.990</small></button>" +
+        '<button class="preset" data-preset="family"><b>Kit Familiar</b><small>' + money(familyCost) + " por kit · vende a $34.990</small></button></div></div>" +
+        '<div class="group">Lo básico</div>' + base.map(function (it) { return row(sec, it); }).join("") +
+        '<div class="group">Extras que suman valor</div>' + extra.map(function (it) { return row(sec, it); }).join("");
+    } else body = sec.items.map(function (it) { return row(sec, it); }).join("");
+    return '<section data-panel="' + sec.id + '" style="--c:' + sec.c + ";--cs:" + sec.cs + '" hidden>' + banner + body +
+      '<button class="addlink" data-tab="nuevo">' + icon("plus") + "¿Viste algo nuevo? Anótalo</button></section>";
+  }).join("");
+
+  var TABS = SECTIONS.concat(EXTRA_TABS);
+  $("tabs").innerHTML = TABS.map(function (s) {
+    return '<button class="tab" role="tab" data-tab="' + s.id + '" id="tab-' + s.id + '" style="--c:' + s.c + ";--cs:" + s.cs + '"><span class="dot">' + icon(s.icon) + "</span>" + esc(s.nav) + '<span class="c" id="tc-' + s.id + '"></span></button>';
+  }).join("");
+  document.querySelectorAll("[data-icon]").forEach(function (el) { el.innerHTML = icon(el.dataset.icon); });
+
+  // Lo nuevo: se reconstruye solo al agregar o eliminar (al escribir solo se actualizan valores)
+  function renderCustom() {
+    var list = state.custom;
+    $("customList").innerHTML = list.length ? '<div class="group">Mis anotaciones</div>' + list.map(function (n) {
+      var a = function (k) { return 'data-cid="' + n.id + '" data-ck="' + k + '"'; };
+      return '<div class="item" id="row-' + n.id + '"><div class="head"><input type="checkbox" data-cc="' + n.id + '" id="c-' + n.id + '" aria-label="Elegir ' + esc(n.name) + '">' +
+        '<div class="thumb" aria-hidden="true">' + icon("plus") + "</div>" +
+        '<div class="body custom-name">' + field("Producto", a("name") + ' maxlength="80"', n.name, "text") + "</div>" +
+        '<div class="price"><b id="tot-' + n.id + '"></b><small id="unit-' + n.id + '"></small></div></div>' +
+        '<div class="fields">' + field("Precio $", a("m"), n.m) + field("Cantidad", a("q"), n.q) + field("Vendo a $", a("v"), n.v) + "</div>" +
+        '<div class="fields" style="grid-template-columns:1fr">' + field("Nota", a("note") + ' maxlength="140"', n.note || "", "text") + "</div>" +
+        '<div class="custom-foot"><div class="chips" id="res-' + n.id + '" style="margin-top:0"></div><button class="btn del" data-del="' + n.id + '">' + icon("trash") + "Eliminar</button></div></div>";
+    }).join("") : '<div class="empty">Aún no anotas nada. Lo que agregues aparece aquí y lo puedes editar o eliminar.</div>';
+  }
+
+  // ---------- pestañas ----------
+  function showTab(id, scroll) {
+    if (!document.querySelector('[data-panel="' + id + '"]')) id = "kit";
+    state.tab = id; save();
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.dataset.panel !== id; });
+    document.querySelectorAll(".tab").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.tab === id ? "true" : "false"); });
+    var t = $("tab-" + id); if (t && t.scrollIntoView) t.scrollIntoView({ block: "nearest", inline: "center" });
+    if (scroll) { var tabs = document.querySelector(".tabs"); if (tabs.getBoundingClientRect().top <= 0) window.scrollTo(0, tabs.offsetTop); }
+  }
+
+  // ---------- actualizar ----------
+  var lastTotal = null, CIRC = 2 * Math.PI * 24;
+  function setVal(id, v) { var el = $(id); if (el && document.activeElement !== el) el.value = v; }
+  function gainChip(m, v) {
+    var r = m > 0 ? v / m : 0, cls = r >= 2 ? "good" : r >= 1.6 ? "mid" : "bad";
+    return '<span class="chip ' + cls + '">Ganas ' + money(gainUnit(m, v)) + " c/u</span>";
+  }
+  function update() {
+    var t = totals(), over = t.total > state.budget, left = state.budget - t.total;
+    setVal("budget", state.budget); setVal("kits", state.kits); setVal("kitV", state.kitV);
+    $("vGain").textContent = money(t.gain);
+
+    // dock
+    $("bTotal").textContent = money(t.total);
+    if (lastTotal !== null && lastTotal !== t.total) { var b = $("bTotal"); b.classList.add("bump"); setTimeout(function () { b.classList.remove("bump"); }, 160); }
+    lastTotal = t.total;
+    $("bInfo").textContent = t.n + (t.n === 1 ? " producto" : " productos") + " · ganas " + money(t.gain);
+    $("bLeft").textContent = over ? "Te pasaste " + money(-left) : "Quedan " + money(left) + " de " + money(state.budget);
+    $("bLeft").className = over ? "over" : "";
+    var pct = state.budget ? t.total / state.budget : (t.total ? 1 : 0), ring = $("ringVal");
+    ring.style.strokeDasharray = CIRC; ring.style.strokeDashoffset = CIRC * (1 - Math.min(pct, 1));
+    ring.setAttribute("class", "val" + (over ? " over" : ""));
+    $("ringPct").textContent = Math.round(pct * 100) + "%";
+
+    ALL.forEach(function (x) {
+      var s = st(x.it), id = x.it.id, u = units(x);
+      $("row-" + id).className = "item" + (s.c ? " on" : "");
+      $("c-" + id).checked = s.c;
+      setVal("m-" + id, s.m); setVal("q-" + id, s.q); if (!x.sec.kit) setVal("v-" + id, s.v);
+      $("tot-" + id).textContent = money(s.m * u);
+      $("unit-" + id).textContent = x.sec.kit ? u + " unid. · " + state.kits + " kits" : u + " × " + money(s.m);
+      var d = s.m - x.it.m;
+      $("res-" + id).innerHTML = (s.c ? '<span class="chip on">En el ticket</span>' : "") + (x.sec.kit ? "" : gainChip(s.m, s.v)) +
+        (d > 0 ? '<span class="chip bad">Subió ' + money(d) + "</span>" : d < 0 ? '<span class="chip good">Bajó ' + money(-d) + "</span>" : "");
+    });
+    state.custom.forEach(function (n) {
+      if (!$("row-" + n.id)) return;
+      $("row-" + n.id).className = "item" + (n.c ? " on" : "");
+      $("c-" + n.id).checked = !!n.c;
+      $("tot-" + n.id).textContent = money(n.m * n.q);
+      $("unit-" + n.id).textContent = n.q + " × " + money(n.m);
+      $("res-" + n.id).innerHTML = (n.c ? '<span class="chip on">En el ticket</span>' : "") + (n.v ? gainChip(n.m, n.v) : "");
+    });
+
+    SECTIONS.forEach(function (sec) {
+      var sum = 0, gain = 0, got = 0;
+      sec.items.forEach(function (it) { var s = st(it); if (!s.c) return; var u = units({ sec: sec, it: it }); got++; sum += s.m * u; if (!sec.kit) gain += gainUnit(s.m, s.v) * u; });
+      if (sec.kit) gain = got ? gainUnit(kitCost(), state.kitV) * state.kits : 0;
+      $("cnt-" + sec.id).textContent = got + "/" + sec.items.length;
+      $("sum-" + sec.id).textContent = money(sum);
+      $("gain-" + sec.id).textContent = money(gain);
+      $("tc-" + sec.id).textContent = got + "/" + sec.items.length;
+    });
+    var cs = 0, cg = 0;
+    state.custom.forEach(function (n) { if (n.c) { cs += n.m * n.q; cg += customGain(n); } });
+    $("nCount").textContent = state.custom.length;
+    $("sum-nuevo").textContent = money(cs);
+    $("gain-nuevo").textContent = money(cg);
+    $("tc-nuevo").textContent = state.custom.length || "";
+    $("tc-ticket").textContent = money(t.total);
+    $("kitCost").textContent = money(kitCost());
+    $("kitGain").textContent = money(gainUnit(kitCost(), state.kitV));
+    document.querySelectorAll("[data-preset]").forEach(function (p) {
+      var k = p.dataset.preset;
+      p.classList.toggle("sel", SECTIONS[0].items.every(function (it) { return !!st(it).c === !!it[k]; }));
+    });
+
+    // líneas: [nombre, unidades, precio, clave]. clave = i:<id> | k:<id> (kit) | n:<id> (lo nuevo)
+    var lines = [], kitOn = false;
+    ALL.forEach(function (x) { var s = st(x.it), u = units(x); if (!s.c) return; if (x.sec.kit) kitOn = true; lines.push([x.it.name, u, s.m, (x.sec.kit ? "k:" : "i:") + x.it.id]); });
+    state.custom.forEach(function (n) { if (n.c) lines.push([n.name + " (nuevo)", n.q, n.m, "n:" + n.id]); });
+    var ctl = function (key, u, lbl) {
+      return '<div class="rctl"><button class="qb" data-tq="-1" data-tk="' + key + '" aria-label="Uno menos">−</button><span class="qv">' + u + '</span><button class="qb" data-tq="1" data-tk="' + key + '" aria-label="Uno más">+</button>' +
+        (lbl ? '<span class="qlbl">' + lbl + "</span>" : "") + '<button class="rm" data-tdel="' + key + '">' + icon("trash") + "Quitar</button></div>";
+    };
+    var head = kitOn ? '<div class="rline kithead"><span><b>Kit Apagón</b></span><b>' + money(kitCost() * state.kits) + "</b><small>" + money(kitCost()) + " por kit</small>" + ctl("kits", state.kits, "kits") + "</div>" : "";
+    $("finalBody").innerHTML = lines.length ? head + lines.map(function (l) {
+      var kit = l[3].charAt(0) === "k";
+      return '<div class="rline"><span>' + esc(l[0]) + "</span><b>" + money(l[1] * l[2]) + "</b><small>" + l[1] + " × " + money(l[2]) + (kit ? " · parte del kit" : "") + "</small>" +
+        (kit ? '<div class="rctl"><button class="rm" data-tdel="' + l[3] + '">' + icon("trash") + "Quitar del kit</button></div>" : ctl(l[3], l[1])) + "</div>";
+    }).join("") : '<p class="muted" style="text-align:center;padding:12px 0">Aún no marcas productos.</p>';
+    $("finalTotal").textContent = money(t.total);
+    var al = $("budgetAlert");
+    al.className = over ? "notice bad" : "notice";
+    al.textContent = over ? "Te pasaste " + money(-left) + ". Desmarca o baja cantidades antes de pagar." : "Te quedan " + money(left) + " para transporte, puesto e imprevistos.";
+    var L = ["Ticket Meiggs Navidad 2026", ""];
+    lines.forEach(function (l) { L.push(l[0] + " | " + l[1] + " x " + money(l[2]) + " = " + money(l[1] * l[2])); });
+    L.push("", "TOTAL: " + money(t.total) + " de " + money(state.budget), "Ganancia feria estimada: " + money(t.gain));
+    $("sumtxt").value = L.join("\n");
+    renderGains();
+  }
+
+  // ---------- ganancias (solo lo marcado) ----------
+  function gains() {
+    var cats = [], prods = [];
+    SECTIONS.forEach(function (sec) {
+      var inv = 0, ven = 0, gan = 0;
+      if (sec.kit) {
+        if (SECTIONS[0].items.some(function (it) { return st(it).c; })) {
+          inv = kitCost() * state.kits; ven = state.kitV * state.kits; gan = gainUnit(kitCost(), state.kitV) * state.kits;
+          prods.push({ name: "Kit Apagón (" + state.kits + " kits)", inv: inv, gan: gan });
+        }
+      } else sec.items.forEach(function (it) {
+        var s = st(it); if (!s.c) return;
+        var i = s.m * s.q, g = gainUnit(s.m, s.v) * s.q;
+        inv += i; ven += s.v * s.q; gan += g;
+        prods.push({ name: it.name, inv: i, gan: g });
+      });
+      if (inv) cats.push({ name: sec.nav, inv: inv, ven: ven, gan: gan });
+    });
+    var ci = 0, cv = 0, cg = 0;
+    state.custom.forEach(function (n) {
+      if (!n.c) return;
+      var i = n.m * n.q, g = customGain(n);
+      ci += i; cv += n.v ? n.v * n.q : i; cg += g;
+      prods.push({ name: n.name, inv: i, gan: g });
+    });
+    if (ci) cats.push({ name: "Lo nuevo", inv: ci, ven: cv, gan: cg });
+    prods.sort(function (a, b) { return b.gan - a.gan; });
+    return { cats: cats, prods: prods.slice(0, 8) };
+  }
+  function pct(a, b) { return b > 0 ? Math.round(a / b * 100) + "%" : "0%"; }
+  function bar(inv, gan, max, tip) {
+    var wi = max ? inv / max * 100 : 0, wg = max && gan > 0 ? gan / max * 100 : 0;
+    return '<div class="btrack" role="img" aria-label="' + esc(tip) + '" title="' + esc(tip) + '"><i class="seg inv" style="width:' + wi + '%"></i>' + (wg ? '<i class="seg gan" style="width:' + wg + '%"></i>' : "") + "</div>";
+  }
+  function renderGains() {
+    var g = gains(), ti = 0, tv = 0, tg = 0;
+    g.cats.forEach(function (c) { ti += c.inv; tv += c.ven; tg += c.gan; });
+    $("gInv").textContent = money(ti); $("gVen").textContent = money(tv);
+    $("gGan").textContent = money(tg); $("gGan").className = tg < 0 ? "neg" : "";
+    $("gMar").textContent = pct(tg, tv);
+    $("gRet").textContent = ti ? "ganas " + money(Math.round(tg / ti * 1000)) + " por cada $1.000" : "de cada venta";
+    if (!g.cats.length) {
+      var empty = '<p class="muted">Marca productos para ver tus ganancias.</p>';
+      $("chartCat").innerHTML = empty; $("chartTop").innerHTML = empty; $("gTable").innerHTML = ""; return;
+    }
+    var maxC = Math.max.apply(null, g.cats.map(function (c) { return Math.max(c.ven, c.inv + Math.max(c.gan, 0)); }));
+    $("chartCat").innerHTML = g.cats.map(function (c) {
+      return '<div class="brow"><div class="bhead">' + esc(c.name) + "<span>" + money(c.ven) + "</span></div>" +
+        bar(c.inv, c.gan, maxC, c.name + ": inversión " + money(c.inv) + ", ganancia " + money(c.gan) + ", venta " + money(c.ven)) +
+        '<div class="bnote"><span>Inviertes <b>' + money(c.inv) + "</b></span><span>Ganas <b" + (c.gan < 0 ? ' class="neg"' : "") + ">" + money(c.gan) + "</b></span><span>Margen <b>" + pct(c.gan, c.ven) + "</b></span></div></div>";
+    }).join("");
+    var maxP = Math.max.apply(null, g.prods.map(function (p) { return p.inv + Math.max(p.gan, 0); }));
+    $("chartTop").innerHTML = g.prods.map(function (p) {
+      return '<div class="brow"><div class="bhead">' + esc(p.name) + "<span" + (p.gan < 0 ? ' class="neg"' : "") + ">+" + money(p.gan) + "</span></div>" +
+        bar(p.inv, p.gan, maxP, p.name + ": inversión " + money(p.inv) + ", ganancia " + money(p.gan)) + "</div>";
+    }).join("");
+    $("gTable").innerHTML = g.cats.map(function (c) {
+      return "<tr><td>" + esc(c.name) + '</td><td class="r">' + money(c.inv) + '</td><td class="r">' + money(c.ven) + '</td><td class="r">' + money(c.gan) + '</td><td class="r">' + pct(c.gan, c.ven) + "</td></tr>";
+    }).join("") + '<tr><td><b>Total</b></td><td class="r"><b>' + money(ti) + '</b></td><td class="r"><b>' + money(tv) + '</b></td><td class="r"><b>' + money(tg) + '</b></td><td class="r"><b>' + pct(tg, tv) + "</b></td></tr>";
+  }
+
+  // ---------- eventos ----------
+  document.addEventListener("input", function (e) {
+    var el = e.target, d = el.dataset || {};
+    if (el.id === "budget") state.budget = num(el.value);
+    else if (el.id === "kits") state.kits = Math.min(Math.max(num(el.value), 1), 200);
+    else if (el.id === "kitV") state.kitV = num(el.value);
+    else if (d.k) st(byId(d.id).it)[d.k] = num(el.value);
+    else if (d.ck) {
+      var n = cById(d.cid); if (!n) return;
+      if (d.ck === "name") n.name = el.value.slice(0, 80);
+      else if (d.ck === "note") n.note = el.value.slice(0, 140);
+      else n[d.ck] = num(el.value);
+    } else return;
+    save(); update();
+  });
+  document.addEventListener("change", function (e) {
+    var d = e.target.dataset || {};
+    if (d.c) {
+      var x = byId(d.c), s = st(x.it);
+      s.c = e.target.checked;
+      if (s.c && !s.q) s.q = x.it.q || 1; // marcar con cantidad 0 no sumaría nada
+    } else if (d.cc) {
+      var n = cById(d.cc); if (!n) return;
+      n.c = e.target.checked;
+      if (n.c && !n.q) n.q = 1;
+    } else if (d.ck === "name") {
+      var m = cById(d.cid); if (m && !m.name.trim()) { m.name = "Sin nombre"; e.target.value = m.name; }
+    } else return;
+    save(); update();
+  });
+  $("addForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("nName").value.trim().slice(0, 80);
+    if (!name) { $("nErr").textContent = "Escribe qué producto es."; $("nName").focus(); return; }
+    state.custom.push({ id: "n" + Date.now().toString(36), name: name, m: num($("nM").value), q: num($("nQ").value) || 1, v: num($("nV").value), note: $("nNote").value.trim().slice(0, 140), c: false });
+    $("nErr").textContent = ""; $("nName").value = ""; $("nM").value = ""; $("nQ").value = "1"; $("nV").value = ""; $("nNote").value = "";
+    save(); renderCustom(); update();
+  });
+  document.addEventListener("click", function (e) {
+    var tb = e.target.closest("[data-tab]");
+    if (tb) { showTab(tb.dataset.tab, true); return; }
+    var tq = e.target.closest("[data-tq]"), td = e.target.closest("[data-tdel]");
+    if (tq || td) {
+      var key = (tq || td).dataset[tq ? "tk" : "tdel"], d = tq ? Number(tq.dataset.tq) : 0;
+      var kind = key.split(":")[0], oid = key.slice(2);
+      if (key === "kits") {
+        if (td) SECTIONS[0].items.forEach(function (it) { st(it).c = false; });
+        else state.kits = Math.min(Math.max(state.kits + d, 1), 200);
+      } else {
+        var o = kind === "n" ? cById(oid) : st(byId(oid).it);
+        if (!o) return;
+        if (td) o.c = false;
+        else { o.q = Math.max(o.q + d, 0); if (!o.q) o.c = false; } // en 0 sale del ticket; al volver a marcarlo recupera su cantidad sugerida
+      }
+      save(); update(); return;
+    }
+    var tg = e.target.closest("[data-toggle]");
+    if (tg) { var cb = $("c-" + tg.dataset.toggle); cb.checked = !cb.checked; cb.dispatchEvent(new Event("change", { bubbles: true })); return; }
+    var pr = e.target.closest("[data-preset]");
+    if (pr) {
+      var k = pr.dataset.preset;
+      SECTIONS[0].items.forEach(function (it) { var s = st(it); s.c = !!it[k]; if (s.c && !s.q) s.q = it.q || 1; });
+      state.kitV = k === "family" ? 34990 : 19990;
+      save(); update(); return;
+    }
+    var del = e.target.closest("[data-del]");
+    if (del) {
+      if (del.classList.contains("confirm")) {
+        state.custom = state.custom.filter(function (n) { return n.id !== del.dataset.del; });
+        save(); renderCustom(); update();
+      } else { del.classList.add("confirm"); del.innerHTML = icon("trash") + "¿Eliminar?"; }
+      return;
+    }
+    if (e.target.closest("#toTicket")) { showTab("ticket", true); return; }
+    if (e.target.id === "copy") {
+      var ok = function () { $("toast").textContent = "Ticket copiado"; };
+      var fallback = function () { $("sumtxt").select(); $("toast").textContent = "Mantén presionado el texto y cópialo"; };
+      try { navigator.clipboard.writeText($("sumtxt").value).then(ok, fallback); } catch (err) { fallback(); }
+    } else if (e.target.id === "reset") {
+      var r = e.target;
+      if (r.dataset.confirm) {
+        ALL.forEach(function (x) { st(x.it).c = false; });
+        state.custom.forEach(function (n) { n.c = false; });
+        save(); update();
+        delete r.dataset.confirm; r.className = "btn ghost"; r.textContent = "Desmarcar todo";
+        $("toast").textContent = "Todo desmarcado (precios, cantidades y anotaciones se mantienen)";
+      } else { r.dataset.confirm = "1"; r.className = "btn del confirm"; r.textContent = "Toca otra vez"; }
+    }
+  });
+
+  renderCustom();
+  showTab(state.tab, false);
+  update();
+})();
+</script>
